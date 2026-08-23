@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "shape": "backend",
+  "service": {
+    "command": "go run ./cmd/fieldatlas --addr 127.0.0.1:18081",
+    "startup_timeout_seconds": 25,
+    "health": {
+      "url": "http://127.0.0.1:18081/healthz",
+      "method": "GET",
+      "status": 200,
+      "contains": "ok"
+    },
+    "api": {
+      "url": "http://127.0.0.1:18081/observations",
+      "method": "GET",
+      "status": 200,
+      "contains": "observations"
+    }
+  },
+  "workflow_checks": [
+    {
+      "workflow_id": "submit-observation",
+      "url": "http://127.0.0.1:18081/observations",
+      "method": "POST",
+      "status": 201,
+      "body": "{\"species\":\"red fox\",\"region\":\"north ridge\",\"observed_at\":\"2026-08-20T08:30:00Z\",\"description\":\"Tracks near the cedar line\",\"tags\":[\"mammal\",\"tracks\"]}",
+      "contains": "draft"
+    },
+    {
+      "workflow_id": "send-for-review",
+      "url": "http://127.0.0.1:18081/observations/00000000-0000-0000-0000-000000000001/submit",
+      "method": "POST",
+      "status": 200,
+      "body": "{}",
+      "contains": "pending_review"
+    },
+    {
+      "workflow_id": "review-observation",
+      "url": "http://127.0.0.1:18081/observations/00000000-0000-0000-0000-000000000001/review",
+      "method": "POST",
+      "status": 200,
+      "body": "{\"decision\":\"approve\",\"reviewer\":\"auditor\"}",
+      "contains": "approved"
+    },
+    {
+      "workflow_id": "export-digest",
+      "url": "http://127.0.0.1:18081/reports/export?status=approved",
+      "method": "GET",
+      "status": 200,
+      "contains": "observations"
+    }
+  ]
+}
