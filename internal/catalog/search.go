@@ -8,8 +8,11 @@ import (
 
 func (s *Service) Search(ctx context.Context, f domain.Filter) ([]domain.Observation, error) {
 	f = f.Normalize()
-	items, err := s.repo.List(context.Background(), f)
+	items, err := s.repo.List(ctx, f)
 	if err != nil {
+		return nil, err
+	}
+	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 	if f.Status == "" {

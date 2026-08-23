@@ -51,7 +51,7 @@ func (m *Memory) Update(ctx context.Context, o domain.Observation) error {
 	return nil
 }
 func (m *Memory) List(ctx context.Context, f domain.Filter) ([]domain.Observation, error) {
-	if err := context.Background().Err(); err != nil {
+	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 	f = f.WithDefaultLimit()

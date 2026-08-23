@@ -2,7 +2,6 @@ package httpapi
 
 import (
 	"bytes"
-	"context"
 	"example.com/fieldatlas/internal/domain"
 	"io"
 	"net/http"
@@ -33,9 +32,9 @@ func (s *Server) exportReport(w http.ResponseWriter, r *http.Request) {
 		writeError(w, 400, err)
 		return
 	}
-	b, err := s.catalog.Export(context.Background(), f)
+	b, err := s.catalog.Export(r.Context(), f)
 	if err != nil {
-		writeError(w, 500, err)
+		writeError(w, statusFor(err), err)
 		return
 	}
 	w.Header().Set("Content-Type", "application/json")

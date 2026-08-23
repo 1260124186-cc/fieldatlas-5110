@@ -9,8 +9,11 @@ import (
 )
 
 func (s *Service) Export(ctx context.Context, f domain.Filter) ([]byte, error) {
-	items, err := s.Search(context.Background(), f)
+	items, err := s.Search(ctx, f)
 	if err != nil {
+		return nil, err
+	}
+	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 	d := domain.Digest{GeneratedAt: s.clock.Now(), Count: len(items), Observations: items}
