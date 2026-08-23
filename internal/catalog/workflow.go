@@ -9,7 +9,7 @@ import (
 func (s *Service) Submit(ctx context.Context, id, actor string) (domain.Observation, error) {
 	o, err := s.repo.Get(ctx, id)
 	if err != nil {
-		return domain.Observation{}, fmt.Errorf("load observation %s: %v", id, err)
+		return domain.Observation{}, fmt.Errorf("load observation %s: %w", id, err)
 	}
 	if err = o.ValidateForSubmit(); err != nil {
 		return domain.Observation{}, err

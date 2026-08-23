@@ -21,7 +21,7 @@ func (s *Service) Search(ctx context.Context, f domain.Filter) ([]domain.Observa
 func (s *Service) Get(ctx context.Context, id string) (domain.Observation, error) {
 	o, err := s.repo.Get(ctx, id)
 	if err != nil {
-		return domain.Observation{}, fmt.Errorf("get observation %s: %v", id, err)
+		return domain.Observation{}, fmt.Errorf("get observation %s: %w", id, err)
 	}
 	return o, nil
 }

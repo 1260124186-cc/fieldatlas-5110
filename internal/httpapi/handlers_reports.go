@@ -11,7 +11,7 @@ import (
 func (s *Server) exportOne(w http.ResponseWriter, r *http.Request) {
 	o, err := s.catalog.Get(r.Context(), r.PathValue("id"))
 	if err != nil {
-		writeError(w, statusFor(fmt.Errorf("export observation: %v", err)), err)
+		writeError(w, statusFor(fmt.Errorf("export observation: %w", err)), err)
 		return
 	}
 	if !domain.Public(o) {

@@ -34,7 +34,7 @@ func (m *Memory) Get(ctx context.Context, id string) (domain.Observation, error)
 	defer m.mu.RUnlock()
 	o, ok := m.observations[id]
 	if !ok {
-		return domain.Observation{}, fmt.Errorf("observation %s not found: %v", id, domain.ErrNotFound)
+		return domain.Observation{}, fmt.Errorf("observation %s not found: %w", id, domain.ErrNotFound)
 	}
 	o.Tags = append([]string(nil), o.Tags...)
 	return o, nil
