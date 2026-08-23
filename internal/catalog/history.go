@@ -7,6 +7,8 @@ import (
 )
 
 func (s *Service) nextEventID() string {
+	s.idsMu.Lock()
+	defer s.idsMu.Unlock()
 	if s.ids == nil {
 		s.ids = NewIDGenerator()
 	}

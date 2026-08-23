@@ -8,6 +8,7 @@ import (
 	"example.com/fieldatlas/internal/metrics"
 	"example.com/fieldatlas/internal/storage"
 	"fmt"
+	"sync"
 )
 
 type Service struct {
@@ -15,7 +16,9 @@ type Service struct {
 	clock   clock.Clock
 	alerts  alerts.Sink
 	metrics *metrics.Registry
-	ids     *IDGenerator
+
+	idsMu sync.Mutex
+	ids   *IDGenerator
 }
 
 func New(repo storage.Repository, c clock.Clock, sink alerts.Sink, reg *metrics.Registry) *Service {
@@ -25,7 +28,7 @@ func New(repo storage.Repository, c clock.Clock, sink alerts.Sink, reg *metrics.
 	if reg == nil {
 		reg = metrics.New()
 	}
-	return &Service{repo: repo, clock: c, alerts: sink, metrics: reg}
+	return &Service{repo: repo, clock: c, alerts: sink, metrics: reg, ids: NewIDGenerator()}
 }
 func (s *Service) Repository() storage.Repository { return s.repo }
 func (s *Service) Metrics() *metrics.Registry     { return s.metrics }
@@ -47,6 +50,8 @@ func (s *Service) Create(ctx context.Context, in CreateInput) (domain.Observatio
 	return created, nil
 }
 func (s *Service) nextID() string {
+	s.idsMu.Lock()
+	defer s.idsMu.Unlock()
 	if s.ids == nil {
 		s.ids = NewIDGenerator()
 	}

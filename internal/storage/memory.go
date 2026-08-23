@@ -20,6 +20,8 @@ func (m *Memory) Create(ctx context.Context, o domain.Observation) (domain.Obser
 	if err := ctx.Err(); err != nil {
 		return domain.Observation{}, err
 	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
 	m.observations[o.ID] = o
 	return o, nil
 }
