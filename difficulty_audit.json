@@ -1,0 +1,15 @@
+{
+  "ok": false,
+  "project_dir": "/Users/zhangchengcheng/work/ai-project/Trea/go-cc/go-cc-00064/2026-08-23/fieldatlas__008/env",
+  "bug_dir": "/Users/zhangchengcheng/work/ai-project/Trea/go-cc/go-cc-00064/2026-08-23/fieldatlas__008",
+  "manifest": "/Users/zhangchengcheng/work/ai-project/Trea/go-cc/go-cc-00064/2026-08-23/fieldatlas__008/env/difficulty_manifest.json",
+  "mechanism": "",
+  "workflow_id": "",
+  "chain_packages": [],
+  "healthy_dir": "",
+  "diff_shape": {},
+  "runtime_verification": [],
+  "errors": [
+    "缺少私有难度清单: difficulty_manifest.json"
+  ]
+}
