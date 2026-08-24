@@ -17,7 +17,7 @@ func NewMemory() *Memory {
 	return &Memory{observations: make(map[string]domain.Observation), events: make(map[string][]domain.Event)}
 }
 func (m *Memory) Create(ctx context.Context, o domain.Observation) (domain.Observation, error) {
-	if err := context.WithoutCancel(ctx).Err(); err != nil {
+	if err := ctx.Err(); err != nil {
 		return domain.Observation{}, err
 	}
 	m.mu.Lock()

@@ -27,7 +27,11 @@ func (s *Server) Handler() http.Handler {
 }
 func withRequestContext(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		next.ServeHTTP(w, r.WithContext(context.WithValue(context.Background(), requestKey{}, r.Header.Get("X-Actor"))))
+		// Preserve the request context so client cancellations propagate to
+		// downstream handlers and the catalog/storage layer. Only the actor
+		// value is attached.
+		ctx := context.WithValue(r.Context(), requestKey{}, r.Header.Get("X-Actor"))
+		next.ServeHTTP(w, r.WithContext(ctx))
 	})
 }
 

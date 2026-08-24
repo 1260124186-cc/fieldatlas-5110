@@ -1,7 +1,6 @@
 package httpapi
 
 import (
-	"context"
 	"example.com/fieldatlas/internal/catalog"
 	"example.com/fieldatlas/internal/ingest"
 	"net/http"
@@ -19,7 +18,7 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	in.Actor = actor(r.Context())
-	o, err := s.catalog.Create(context.Background(), in)
+	o, err := s.catalog.Create(r.Context(), in)
 	if err != nil {
 		writeError(w, statusFor(err), err)
 		return
