@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "name": "fieldatlas",
+  "summary": "面向巡护与研究团队的野外观察审核、检索与导出服务",
+  "user_roles": ["巡护人员", "审核人员", "研究人员"],
+  "entities": ["observation", "review", "event", "digest"],
+  "workflows": [
+    {"id":"submit-observation","name":"提交观察","actor":"巡护人员","entry":"POST /observations","steps":["校验物种地点时间描述和标签","创建草稿并发出事件"],"success":"返回可编辑草稿","failure":"缺少必填字段时返回字段错误","verification":"HTTP 创建后读取列表"},
+    {"id":"send-for-review","name":"送审观察","actor":"巡护人员","entry":"POST /observations/{id}/submit","steps":["读取观察并检查完整性","推进到待审核并记录事件"],"success":"观察进入待审核状态","failure":"草稿不完整或状态不合法时拒绝","verification":"按状态查询"},
+    {"id":"review-observation","name":"审核观察","actor":"审核人员","entry":"POST /observations/{id}/review","steps":["校验决定和意见","批准或退回并通知订阅者"],"success":"批准观察进入公开检索","failure":"非法决定或状态时返回错误","verification":"批准后公开查询返回"},
+    {"id":"export-digest","name":"检索导出","actor":"研究人员","entry":"GET /reports/export","steps":["解析物种、标签、年份和区域筛选","排序并序列化研究摘要"],"success":"返回稳定 JSON 摘要","failure":"非法筛选参数返回错误","verification":"请求导出接口检查内容"}
+  ],
+  "module_plan": [
+    {"package":"internal/domain","workflow_ids":["submit-observation","send-for-review","review-observation","export-digest"]},
+    {"package":"internal/storage","workflow_ids":["submit-observation","send-for-review","review-observation","export-digest"]},
+    {"package":"internal/catalog","workflow_ids":["submit-observation","send-for-review","review-observation","export-digest"]},
+    {"package":"internal/httpapi","workflow_ids":["submit-observation","send-for-review","review-observation","export-digest"]},
+    {"package":"internal/alerts","workflow_ids":["review-observation"]}
+  ],
+  "interfaces": [
+    {"name":"observation intake API","workflow_ids":["submit-observation"]},
+    {"name":"review transition API","workflow_ids":["send-for-review","review-observation"]},
+    {"name":"digest export API","workflow_ids":["export-digest"]},
+    {"name":"observation repository","workflow_ids":["submit-observation","send-for-review","review-observation","export-digest"]}
+  ]
+}
