@@ -1,35 +1,10 @@
 package catalog
 
-import (
-	"strings"
-	"sync"
-)
+// reviewMemory intentionally carries no state between reviews so that each
+// request is validated solely against its own fields. hydrate is a pass-through
+// and remember is a no-op, preventing a previous review's reviewer or note from
+// being applied to a later request.
+type reviewMemory struct{}
 
-type reviewMemory struct {
-	mu       sync.RWMutex
-	reviewer string
-	note     string
-}
-
-func (m *reviewMemory) hydrate(in ReviewInput) ReviewInput {
-	m.mu.RLock()
-	defer m.mu.RUnlock()
-	if strings.TrimSpace(in.Reviewer) == "" {
-		in.Reviewer = m.reviewer
-	}
-	if strings.TrimSpace(in.Note) == "" {
-		in.Note = m.note
-	}
-	return in
-}
-
-func (m *reviewMemory) remember(in ReviewInput) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	if strings.TrimSpace(in.Reviewer) != "" {
-		m.reviewer = in.Reviewer
-	}
-	if strings.TrimSpace(in.Note) != "" {
-		m.note = in.Note
-	}
-}
+func (m *reviewMemory) hydrate(in ReviewInput) ReviewInput { return in }
+func (m *reviewMemory) remember(in ReviewInput)            {}

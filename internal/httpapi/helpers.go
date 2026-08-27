@@ -15,6 +15,8 @@ func statusFor(err error) int {
 		return 404
 	case errors.Is(err, domain.ErrInvalidInput):
 		return 400
+	case domain.IsReviewError(err):
+		return 400
 	case errors.Is(err, domain.ErrInvalidState):
 		return 409
 	default:
