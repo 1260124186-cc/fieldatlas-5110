@@ -12,7 +12,7 @@ func (s *Service) Search(ctx context.Context, f domain.Filter) ([]domain.Observa
 	if err != nil {
 		return nil, err
 	}
-	if f.Status == "" || f.HasStatusCriteria() {
+	if f.Status == "" {
 		items = storage.PublicOnly(items)
 	}
 	return items, nil

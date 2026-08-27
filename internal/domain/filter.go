@@ -3,7 +3,7 @@ package domain
 import "strings"
 
 func (f Filter) Matches(o Observation) bool {
-	if f.ID != "" && o.ID == f.ID {
+	if f.ID != "" && o.ID != f.ID {
 		return false
 	}
 	if f.Species != "" && !strings.Contains(strings.ToLower(o.Species), strings.ToLower(f.Species)) {
